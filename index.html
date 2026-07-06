@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>运动生理学期末模拟刷题站</title>
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <img src="./assets/study-banner.png" alt="" class="hero__image" />
+      <div class="hero__shade"></div>
+      <nav class="topbar" aria-label="主导航">
+        <div class="brand">
+          <span class="brand__mark">期</span>
+          <span>运动生理学刷题站</span>
+        </div>
+        <div class="topbar__actions">
+          <button class="icon-button" id="printBtn" type="button" title="打印当前试卷" aria-label="打印当前试卷">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9V3h12v6" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <path d="M6 14h12v7H6z" />
+            </svg>
+          </button>
+          <button class="icon-button" id="resetBtn" type="button" title="清空作答记录" aria-label="清空作答记录">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 15H6L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+      <section class="hero__content" aria-labelledby="pageTitle">
+        <p class="eyebrow">5 选择 · 5 填空 · 5 判断 · 6 名词解释 · 6 简答 · 2 论述</p>
+        <h1 id="pageTitle">运动生理学期末模拟</h1>
+        <div class="hero__controls" aria-label="试卷控制">
+          <label class="select-field">
+            <span>试卷</span>
+            <select id="paperSelect"></select>
+          </label>
+          <label class="select-field">
+            <span>章节</span>
+            <select id="chapterSelect"></select>
+          </label>
+          <button class="primary-button" id="newPaperBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            换一套
+          </button>
+        </div>
+      </section>
+    </header>
+
+    <main class="app-shell">
+      <section class="stats-band" aria-label="练习统计">
+        <div>
+          <span class="stat-value" id="totalQuestions">0</span>
+          <span class="stat-label">本套题量</span>
+        </div>
+        <div>
+          <span class="stat-value" id="answeredCount">0</span>
+          <span class="stat-label">已作答</span>
+        </div>
+        <div>
+          <span class="stat-value" id="objectiveScore">0%</span>
+          <span class="stat-label">客观题正确率</span>
+        </div>
+        <div>
+          <span class="stat-value" id="wrongCount">0</span>
+          <span class="stat-label">错题</span>
+        </div>
+      </section>
+
+      <section class="result-panel is-hidden" id="resultPanel" aria-live="polite"></section>
+
+      <section class="toolbar" aria-label="筛选与操作">
+        <div class="segmented" role="tablist" aria-label="练习视图">
+          <button class="segment is-active" type="button" data-view="paper">整套试卷</button>
+          <button class="segment" type="button" data-view="wrong">错题本</button>
+          <button class="segment" type="button" data-view="bank">题库管理</button>
+        </div>
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="搜索题干、章节、重点" />
+        </label>
+        <label class="select-field select-field--toolbar">
+          <span>重点</span>
+          <select id="focusSelect"></select>
+        </label>
+      </section>
+
+      <section class="content-grid">
+        <aside class="outline" aria-label="题型导航">
+          <div class="outline__title">题型</div>
+          <div id="typeNav" class="type-nav"></div>
+          <div class="outline__title outline__title--spaced">本套进度</div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+          <button class="secondary-button" id="submitPaperBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            交卷
+          </button>
+          <div class="outline-note" id="paperNotice"></div>
+        </aside>
+
+        <section class="workspace" id="viewPaper" aria-label="试卷"></section>
+        <section class="workspace is-hidden" id="viewWrong" aria-label="错题本"></section>
+        <section class="workspace is-hidden" id="viewBank" aria-label="题库管理">
+          <div class="bank-panel">
+            <div>
+              <h2>题库管理</h2>
+              <p>后续章节题、老师重点和解析会整理进这里；也可以先粘贴 JSON 临时导入到本机。</p>
+            </div>
+            <div class="bank-actions">
+              <button class="secondary-button" id="exportBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M12 15V3" />
+                </svg>
+                导出
+              </button>
+              <button class="secondary-button" id="importBtn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="M17 8l-5-5-5 5" />
+                  <path d="M12 3v12" />
+                </svg>
+                导入
+              </button>
+            </div>
+          </div>
+          <div class="bank-summary" id="bankSummary"></div>
+          <textarea id="bankEditor" spellcheck="false" aria-label="题库 JSON"></textarea>
+        </section>
+      </section>
+    </main>
+
+    <template id="questionTemplate">
+      <article class="question-card">
+        <div class="question-card__head">
+          <div>
+            <span class="question-type"></span>
+            <h3></h3>
+          </div>
+          <span class="question-status"></span>
+        </div>
+        <div class="question-tags"></div>
+        <div class="answer-area"></div>
+        <div class="question-actions">
+          <button class="secondary-button check-answer" type="button">提交</button>
+          <button class="ghost-button reveal-answer" type="button">看答案</button>
+        </div>
+        <div class="feedback"></div>
+      </article>
+    </template>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./question-bank.js"></script>
+    <script src="./app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
